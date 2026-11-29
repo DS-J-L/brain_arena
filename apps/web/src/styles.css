@@ -487,3 +487,70 @@ nav{position:sticky;top:0;z-index:15;max-width:none;padding:0 max(30px,calc((100
 @media(max-width:760px){.wallgo-layout{grid-template-columns:1fr}}
 @media(max-width:480px){.guide-wallgo-pair{gap:6px}.wallgo-sides button{padding:11px 6px}.wallgo-players .atlas-player-name em{display:none}}
 @media(prefers-reduced-motion:reduce){.wg-wall.fresh,.wg-wall-option .bar{animation:none}}
+/* 베팅오목 */
+.omok-game .atlas-players{margin-bottom:20px}
+.omok-players .atlas-player-name em{color:var(--muted)}
+.bo-dot{flex:none;display:inline-block;width:16px;height:16px;border-radius:50%;background:#17141f;border:1.5px solid #6d6680;vertical-align:-3px}.bo-dot.white{background:#f3efe6;border-color:#f3efe6}
+.omok-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start;margin-bottom:18px}
+.omok-board-wrap{min-width:0}
+.bo-board{display:block;width:100%;max-width:560px;margin:0 auto;touch-action:manipulation;user-select:none}
+.bo-wood{fill:#d7b072}
+.bo-grid line{stroke:#6b4f27;stroke-width:1}
+.bo-coord text{font:500 9px "DM Mono";fill:#7a5c30;text-anchor:middle}
+.bo-star{fill:#6b4f27}
+.bo-hit{cursor:pointer;outline:none}.bo-hit rect{fill:transparent}.bo-hit circle{fill:#17141f;opacity:0;transition:opacity .12s}
+.bo-hit:hover circle,.bo-hit:focus-visible circle{opacity:.28}
+.bo-stone circle:first-child{stroke-width:1.2}
+.bo-stone.black circle:first-child{fill:#1a1722;stroke:#000}.bo-stone.white circle:first-child{fill:#f6f2ea;stroke:#8f8471}
+.bo-recent{fill:#e5484d}
+.bo-candidate circle{fill:#9c97a6;fill-opacity:.8;stroke:#3b3550;stroke-width:1.5;stroke-dasharray:3 2;animation:atlas-pulse 1.4s ease-in-out infinite}
+.bo-candidate text{font:700 13px "DM Mono";fill:#13101d;text-anchor:middle;pointer-events:none}
+.bo-candidate.removable{cursor:pointer;outline:none}.bo-candidate.removable circle{fill:var(--lime);stroke:#2f3f00;animation:none}
+.bo-candidate.removable:hover circle,.bo-candidate.removable:focus-visible circle{fill-opacity:.5}
+.bo-line{pointer-events:none}.bo-line line{stroke-linecap:round}.bo-line .edge{stroke:#13101d;stroke-width:8;opacity:.75}.bo-line .glow{stroke:var(--lime);stroke-width:4.5}
+.omok-status{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.omok-panel{margin:0}
+.omok-mychips{font-size:12px;color:var(--muted)}.omok-mychips b{font:500 16px "DM Mono";color:var(--lime)}
+.bo-num{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#9c97a6;color:#13101d;font:700 11px "DM Mono"}
+.omok-picks{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.omok-picks li{display:flex;align-items:center;padding:10px;background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:var(--r-sm);font:500 14px "DM Mono";color:var(--muted)}
+.omok-picks li.set{border:1px solid var(--lime);color:var(--text)}.omok-picks li.set .bo-num{background:var(--lime)}
+.omok-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.omok-actions .primary{min-width:140px}
+.omok-bets{display:grid;gap:8px}
+.omok-bet-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm)}
+.omok-bet-row>span{display:flex;align-items:center;font:500 14px "DM Mono"}.omok-bet-row strong{font:500 16px "DM Mono"}
+.bo-stepper{display:flex;align-items:center;gap:4px}
+.bo-stepper button{width:34px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:8px;font-size:18px;line-height:1}
+.bo-stepper button:disabled{opacity:.3}
+.bo-stepper input{width:52px;height:34px;padding:0;text-align:center;background:#0f0c18;color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font:500 16px "DM Mono";-moz-appearance:textfield}
+.bo-stepper input::-webkit-inner-spin-button,.bo-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.omok-tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.omok-tally div{padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm)}
+.omok-tally dt{font-size:11px;color:var(--muted)}.omok-tally dd{margin:2px 0 0;font:500 18px "DM Mono";color:var(--text)}.omok-tally dd small{font:11px "Noto Sans KR";color:var(--muted)}.omok-tally dd.over{color:var(--danger)}
+.bo-reveal{width:100%;border-collapse:collapse;font-size:13px}
+.bo-reveal th{padding:6px 8px;font-size:11px;font-weight:500;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.bo-reveal td{padding:8px;border-bottom:1px solid var(--line);font-family:"DM Mono";white-space:nowrap}
+.bo-reveal td:first-child{display:flex;align-items:center}
+.bo-reveal td.high{color:var(--lime);font-weight:600}
+.bo-reveal td small{font:11px "Noto Sans KR";color:var(--muted)}
+.bo-reveal td:last-child{font-family:"Noto Sans KR"}.bo-reveal td:last-child .bo-dot{width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.omok-carry{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--text-2)}.omok-carry b{font-family:"DM Mono";color:var(--text)}
+.omok-review-body{display:grid;gap:14px;justify-items:center}.omok-review-body .bo-board{max-width:440px}
+.omok-review-scores{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,440px)}
+.omok-review-scores li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px}
+.omok-review-scores li.win{border-color:var(--lime)}.omok-review-scores li>span:last-child{width:100%;color:var(--text-2);font-family:"DM Mono";font-size:12px}
+.omok-history{width:min(100%,440px);margin:18px auto 0}.omok-history summary{cursor:pointer;font-size:13px;color:var(--text-2)}
+.omok-history-turn{margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}.omok-history-turn>small{display:block;margin-bottom:4px;font-size:12px;color:var(--muted)}
+.guide-figure .bo-board{max-width:280px}
+.guide-omok-stack{display:grid!important;gap:12px;justify-items:center}.guide-omok-stack .bo-reveal{max-width:340px}
+.guide-omok-bets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:340px}
+.guide-omok-bets>div{padding:10px 12px;background:#211a32;border-radius:10px}
+.guide-omok-bets b{display:flex;justify-content:space-between;font-size:13px}.guide-omok-bets b small{color:var(--lime);font-weight:500}
+.guide-omok-bets ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.guide-omok-bets li{display:flex;align-items:center;font:500 15px "DM Mono"}
+.guide-omok-bets p{grid-column:1/-1;margin:0;text-align:center;font-size:12px;color:#b5afc0}
+.guide-omok-carry{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.guide-omok-carry li{display:grid;justify-items:center;min-width:62px;padding:8px 10px;background:#211a32;border-radius:10px}
+.guide-omok-carry small{font-size:11px;color:#b5afc0}.guide-omok-carry b{font:500 20px "DM Mono"}
+.guide-omok-carry li.total{background:color-mix(in srgb,var(--lime) 16%,#211a32)}.guide-omok-carry li.total b{color:var(--lime)}
+@media(max-width:760px){.omok-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.omok-bet-row{padding:6px 8px}.bo-stepper button{width:32px}.bo-stepper input{width:44px}.omok-review-scores{grid-template-columns:1fr}}

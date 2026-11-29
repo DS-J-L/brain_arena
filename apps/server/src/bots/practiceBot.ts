@@ -1,4 +1,4 @@
-import { ATLAS_COLORS, ATLAS_TOKENS, SCORE_CATEGORIES, WALL_GO_CELLS, WALL_SIDES, type AtlasColor, findAllHaps, hapKey, type GameView, type ScoreCategory, type WallGoPiece, type WallGoWalls, wallGoMoves, wallGoStep, wallKey } from "@brain-arena/shared";
+import { ATLAS_COLORS, ATLAS_TOKENS, SCORE_CATEGORIES, WALL_GO_CELLS, WALL_SIDES, type AtlasColor, findAllHaps, hapKey, type GameView, type ScoreCategory, type WallGoPiece, type WallGoWalls, wallGoMoves, wallGoStep, wallKey, OMOK_DIRECTIONS, OMOK_SIZE, type OmokBoard, omokCell, omokCol, omokEmptyCells, omokInside, omokPickCount, omokRow, omokSum } from "@brain-arena/shared";
 import { scoreDice } from "../games/secretDiceEngine.js";
 
 export interface BotDecision { type: string; payload?: Record<string, unknown> }
@@ -274,6 +274,49 @@ function decideWallGo(view: WallGoGameView, botId: string): BotDecision | null {
   return ranked.length ? { type: "MOVE", payload: { ...noisyPick(ranked).move, turn } } : null;
 }
 
+type BettingOmokGameView = Extract<GameView, { kind: "BETTING_OMOK" }>;
+/** 이 칸에 ownerId의 돌이 놓이면 생기는 줄 모양 점수. 5목이 압도적이고, 열린 4·3이 그다음이다. */
+export function omokCellValue(board: OmokBoard, cell: number, ownerId: string) {
+  let score = 0;
+  for (const [dr, dc] of OMOK_DIRECTIONS) {
+    let length = 1, open = 0;
+    for (const sign of [1, -1]) {
+      let r = omokRow(cell) + dr * sign, c = omokCol(cell) + dc * sign;
+      while (omokInside(r, c) && board[omokCell(r, c)] === ownerId) { length++; r += dr * sign; c += dc * sign; }
+      if (omokInside(r, c) && board[omokCell(r, c)] === null) open++;
+    }
+    score += length >= 5 ? 100_000 : !open ? 0 : length === 4 ? (open === 2 ? 5_000 : 600) : length === 3 ? (open === 2 ? 250 : 40) : length === 2 ? (open === 2 ? 25 : 6) : 1;
+  }
+  return score;
+}
+
+/** 위치: 기존 돌 근처에서 상대보다 내게 값진 자리. 베팅: 내 줄과 상대 줄 막기 중 큰 쪽에 비례해 칩을 나눈다. */
+function decideBettingOmok(view: BettingOmokGameView, botId: string): BotDecision | null {
+  const { board, turn } = view, rivalId = view.playerIds.find(id => id !== botId)!;
+  if (view.phase === "PICK") {
+    const count = omokPickCount(board);
+    if (view.leaderId !== botId || !count) return null;
+    const stones = board.flatMap((owner, cell) => owner ? [cell] : []), anchors = stones.length ? stones : [omokCell(OMOK_SIZE >> 1, OMOK_SIZE >> 1)];
+    const empty = omokEmptyCells(board), near = empty.filter(cell => anchors.some(a => Math.max(Math.abs(omokRow(a) - omokRow(cell)), Math.abs(omokCol(a) - omokCol(cell))) <= 2));
+    // 동점이면 후공이 가져가므로, 선공은 상대에게도 값진 자리는 피한다.
+    const rest = shuffled(near.length >= count ? near : empty)
+      .map(cell => ({ cell, score: omokCellValue(board, cell, botId) - .5 * omokCellValue(board, cell, rivalId) + Math.random() * 3 }))
+      .sort((a, b) => b.score - a.score);
+    const cells: number[] = [];
+    while (cells.length < count) { const pick = noisyPick(rest); cells.push(pick.cell); rest.splice(rest.indexOf(pick), 1); }
+    return { type: "PICK", payload: { cells, turn } };
+  }
+  if (view.phase !== "BET" || view.submitted[botId] || !view.candidates.length) return null;
+  const weights = view.candidates.map(cell => Math.sqrt(Math.max(omokCellValue(board, cell, botId), .9 * omokCellValue(board, cell, rivalId)) + 1));
+  const top = Math.max(...weights) ** 2;
+  // 오목이 걸린 돌이 있으면 거의 다 걸고, 아니면 60~85%만 써서 다음 턴으로 일부 넘긴다.
+  const fraction = top >= 5_000 ? 1 : top >= 250 ? .85 : .6 + Math.random() * .25;
+  const budget = Math.max(weights.length, Math.floor(view.myChips * fraction)), total = omokSum(weights);
+  const amounts = weights.map(w => 1 + Math.floor((budget - weights.length) * w / total));
+  amounts[weights.indexOf(Math.max(...weights))] += budget - omokSum(amounts);
+  return { type: "BET", payload: { amounts, turn } };
+}
+
 export function decidePracticeBot(view: GameView, botId: string): BotDecision | null {
   if (view.winnerId) return null;
   switch (view.kind) {
@@ -291,6 +334,7 @@ export function decidePracticeBot(view: GameView, botId: string): BotDecision | 
     }
     case "ATLAS": return decideAtlas(view, botId);
     case "WALL_GO": return decideWallGo(view, botId);
+    case "BETTING_OMOK": return decideBettingOmok(view, botId);
     case "GYEOL_HAP_1":
     case "GYEOL_HAP": {
       if (view.currentPlayerId !== botId || (view.phase !== "TURN" && view.phase !== "SELECT")) return null;

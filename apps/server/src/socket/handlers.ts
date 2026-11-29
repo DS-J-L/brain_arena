@@ -6,8 +6,11 @@ export function registerHandlers(io: Server, socket: Socket, rooms: RoomManager)
   const broadcast = (room: GameRoom, event = "room:updated", exceptSocketId?: string) => {
     for (const player of room.players) if (player.socketId !== exceptSocketId) io.to(player.socketId).emit(event, rooms.view(room, player.id));
   };
+  // fn은 ack 유무와 관계없이 먼저 실행한다. `ack?.(fn())`처럼 쓰면 ack 없이 보낸 요청(room:leave)은 인자째 건너뛴다.
   const safely = <T>(ack: ((value: Ack<T>) => void) | undefined, fn: () => T) => {
-    try { ack?.({ ok: true, data: fn() }); } catch (error) { const message = error instanceof Error ? error.message : "요청을 처리하지 못했습니다."; ack?.({ ok: false, error: message }); socket.emit("room:error", message); }
+    let data: T;
+    try { data = fn(); } catch (error) { const message = error instanceof Error ? error.message : "요청을 처리하지 못했습니다."; ack?.({ ok: false, error: message }); socket.emit("room:error", message); return; }
+    ack?.({ ok: true, data });
   };
 
   socket.on("room:create", (payload: CreateRoomPayload, ack?: (value: Ack<{ room: unknown; playerId: string }>) => void) => safely(ack, () => {
