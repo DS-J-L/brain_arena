@@ -1,5 +1,6 @@
 import type { WallGoPiece, WallGoWalls, WallSide } from "./wallGoRules.js";
-export const GAME_TYPES = ["BLACK_AND_WHITE", "ASCENDING", "SECRET_DICE", "INDIAN_POKER", "FIND_THE_NUMBER", "GYEOL_HAP_1", "GYEOL_HAP", "MEMORY_HOLDEM", "ATLAS", "WALL_GO"] as const;
+import type { OmokBoard } from "./bettingOmokRules.js";
+export const GAME_TYPES = ["BLACK_AND_WHITE", "ASCENDING", "SECRET_DICE", "INDIAN_POKER", "FIND_THE_NUMBER", "GYEOL_HAP_1", "GYEOL_HAP", "MEMORY_HOLDEM", "ATLAS", "WALL_GO", "BETTING_OMOK"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 export type RoomStatus = "WAITING" | "PLAYING" | "FINISHED";
 
@@ -308,7 +309,46 @@ export interface WallGoView extends GameViewBase {
   contested: number;
 }
 
-export type GameView = BlackAndWhiteView | AscendingView | SecretDiceView | IndianPokerView | FindTheNumberView | GyeolHapView | MemoryHoldemView | AtlasView | WallGoView;
+export interface BettingOmokTurn {
+  turn: number;
+  leaderId: string;
+  /** 1번, 2번, 3번 돌의 위치 */
+  cells: number[];
+  /** 돌 번호 순서의 베팅. 두 사람 모두 확정한 뒤에만 기록된다. */
+  bets: Record<string, number[]>;
+  /** 돌마다 가져간 사람 */
+  winners: string[];
+  /** 시간 초과로 최소 베팅(돌마다 1개)이 자동 처리된 플레이어 */
+  autoIds: string[];
+  /** 선공이 시간 안에 고르지 못해 위치를 자동으로 정했는지 */
+  autoPick: boolean;
+}
+export type BettingOmokEndReason = "OMOK" | "MORE_OMOK" | "MORE_STONES" | "TIE" | "BOARD_FULL";
+export interface BettingOmokView extends GameViewBase {
+  kind: "BETTING_OMOK";
+  /** PICK: 선공이 빈자리 고르기 · BET: 비공개 베팅 · REVEAL: 베팅 공개 */
+  phase: "PICK" | "BET" | "REVEAL";
+  /** 자리 순서. 0번이 흑, 1번이 백(끝까지 고정) */
+  playerIds: string[];
+  turn: number;
+  /** 이번 턴 선공(위치 선택). 다른 사람이 후공이며 동점이면 후공이 가져간다. */
+  leaderId: string;
+  board: OmokBoard;
+  /** 이번 턴의 중립 돌 위치(1번부터) */
+  candidates: number[];
+  /** 내 이번 턴 보유 칩. 상대 칩은 보내지 않는다. */
+  myChips: number;
+  /** 내가 확정한 베팅. 상대 베팅은 공개 뒤 history로만 온다. */
+  myBet: number[] | null;
+  /** 베팅 확정 여부는 공개한다. */
+  submitted: Record<string, boolean>;
+  history: BettingOmokTurn[];
+  omokLines: Record<string, number[][]>;
+  stones: Record<string, number>;
+  endReason: BettingOmokEndReason | null;
+}
+
+export type GameView = BlackAndWhiteView | AscendingView | SecretDiceView | IndianPokerView | FindTheNumberView | GyeolHapView | MemoryHoldemView | AtlasView | WallGoView | BettingOmokView;
 export interface RoomView {
   code: string;
   hostId: string;
@@ -340,5 +380,6 @@ export const GAME_INFO: Record<GameType, { name: string; description: string; du
   GYEOL_HAP: { name: "결! 합! 2", description: "모양 5종·도형 색 4종·배경 색 3종의 확장 합 찾기", duration: "3~10분", difficulty: "보통", available: true, maxPlayers: 4 },
   MEMORY_HOLDEM: { name: "메모리 홀덤", description: "카드 위치를 기억해 두 장으로 족보를 겨루는 5판 3선승 대결", duration: "5~10분", difficulty: "보통", available: true, maxPlayers: 2 },
   ATLAS: { name: "아틀라스의 형벌", description: "세 거인 위에 숫자 블록을 쌓되, 한계를 넘겨 무너뜨리면 블록 수만큼 벌점", duration: "10~15분", difficulty: "보통", available: true, maxPlayers: 4 },
-  WALL_GO: { name: "벽바둑", description: "말을 옮기고 그 옆에 벽을 세워, 내 말만 있는 땅을 상대보다 넓게 차지하세요", duration: "10~20분", difficulty: "보통", available: true, maxPlayers: 2 }
+  WALL_GO: { name: "벽바둑", description: "말을 옮기고 그 옆에 벽을 세워, 내 말만 있는 땅을 상대보다 넓게 차지하세요", duration: "10~20분", difficulty: "보통", available: true, maxPlayers: 2 },
+  BETTING_OMOK: { name: "베팅오목", description: "선공이 고른 돌 세 개에 몰래 칩을 걸어 가져가고, 내 돌로 먼저 오목을 완성하세요", duration: "10~20분", difficulty: "보통", available: true, maxPlayers: 2 }
 };

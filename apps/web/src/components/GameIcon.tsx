@@ -13,6 +13,7 @@ const ICONS: Record<GameType, { tone: string; tags: string; paths: ReactNode }> 
   MEMORY_HOLDEM: { tone: "blue", tags: "기억 · 카드 조합", paths: <><rect x="10" y="4" width="10" height="16" rx="2"/><path d="M6.5 6.5v11M3 9v6"/></> },
   ATLAS: { tone: "amber", tags: "블록 · 한계 읽기", paths: <><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></> },
   WALL_GO: { tone: "teal", tags: "영역 · 벽 세우기", paths: <><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M12 3v9h9" strokeWidth="2.6"/><circle cx="7.5" cy="7.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.6" fill="currentColor"/></> },
+  BETTING_OMOK: { tone: "orange", tags: "베팅 · 오목", paths: <><path d="M3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/><circle cx="16" cy="16" r="2.4"/><circle cx="16" cy="8" r="2.4" strokeDasharray="1.6 1.4"/></> },
 };
 
 export const gameTags = (type: GameType) => ICONS[type].tags;
