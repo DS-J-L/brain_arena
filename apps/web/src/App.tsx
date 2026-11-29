@@ -16,7 +16,8 @@ export default function App() {
   const save = useCallback((id: string, nextRoom: RoomView) => { setPlayerId(id); setRoom(nextRoom); localStorage.setItem("brain-arena-session", JSON.stringify({ playerId: id, roomCode: nextRoom.code })); }, []);
   useEffect(() => {
     const clearSession = (message: string) => { setRoom(null); setPlayerId(""); localStorage.removeItem("brain-arena-session"); setError(message); };
-    const update = (next: RoomView) => setRoom(next);
+    // 지금 보고 있는 방의 소식만 받는다. 나간 직후 도착한 이전 방 소식이 방을 되살리지 않게 한다.
+    const update = (next: RoomView) => setRoom(current => current?.code === next.code ? next : current);
     const fail = (message: string) => {
       const staleRoom = message.includes("존재하지 않는 방") || message.includes("플레이어를 확인") || message.includes("방장이 방을 종료");
       if (staleRoom) clearSession(message.includes("존재하지 않는 방") ? "게임 서버가 재시작되어 이전 방이 종료되었습니다. 새 방을 만들어 주세요." : message);
